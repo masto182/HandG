@@ -8,6 +8,7 @@ import {
   Button,
   Checkbox,
   Drawer,
+  Select,
   Text,
   toast,
   usePrompt,
@@ -26,7 +27,7 @@ type Member = {
   groups: string[]
   metadata: Record<string, any> | null
   current_tier: string
-  vip_score: number
+  min_tier: string | null
   referral_count: number
   referred_by: ReferredBy | null
   created_at: string
@@ -389,6 +390,27 @@ const MembersPage = () => {
     }
   }
 
+  const setMinTier = async (id: string, minTier: string | null) => {
+    setActioning(true)
+    try {
+      const r = await sdk.client.fetch<{ current_tier: string; min_tier: string | null }>(
+        `/admin/members/${id}/min-tier`,
+        { method: "POST", body: { min_tier: minTier } }
+      )
+      toast.success(
+        minTier ? `Minimum tier set to ${minTier.toUpperCase()}` : "Minimum tier cleared"
+      )
+      setDrawer((d) =>
+        d && d.id === id ? { ...d, min_tier: r.min_tier, current_tier: r.current_tier } : d
+      )
+      reload()
+    } catch {
+      toast.error("Failed to set minimum tier")
+    } finally {
+      setActioning(false)
+    }
+  }
+
   const confirmAndRun = async (
     id: string,
     action: "reject" | "suspend" | "reactivate",
@@ -665,6 +687,7 @@ const MembersPage = () => {
         activity={activity}
         actioning={actioning}
         onClose={() => setDrawer(null)}
+        onMinTierChange={setMinTier}
         onApprove={approve}
         onReject={(id) =>
           confirmAndRun(id, "reject", {
@@ -717,6 +740,7 @@ const MemberDrawer = ({
   activity,
   actioning,
   onClose,
+  onMinTierChange,
   onApprove,
   onReject,
   onSuspend,
@@ -727,6 +751,7 @@ const MemberDrawer = ({
   activity: MemberActivityData | null
   actioning: boolean
   onClose: () => void
+  onMinTierChange: (id: string, minTier: string | null) => void
   onApprove: (id: string) => void
   onReject: (id: string) => void
   onSuspend: (id: string) => void
@@ -820,6 +845,26 @@ const MemberDrawer = ({
                       </Badge>
                     </Row>
                     <Row label="VIP score">{fmtAud(member.vip_score)}</Row>
+                    <Row label="Minimum tier">
+                      <Select
+                        size="small"
+                        disabled={actioning}
+                        value={member.min_tier ?? "none"}
+                        onValueChange={(v) => onMinTierChange(member.id, v === "none" ? null : v)}
+                      >
+                        <Select.Trigger className="w-[120px]">
+                          <Select.Value />
+                        </Select.Trigger>
+                        <Select.Content>
+                          <Select.Item value="none">None</Select.Item>
+                          {["vip1", "vip2", "vip3", "vip4", "vip5"].map((t) => (
+                            <Select.Item key={t} value={t}>
+                              {t.toUpperCase()}
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select>
+                    </Row>
                     {threshold && (
                       <Text size="small" className="text-ui-fg-muted block pt-1">
                         Reaches {threshold.next} at {threshold.orders} orders or{" "}

@@ -79,12 +79,17 @@ export function decideDemotion(args: {
   thresholds: typeof VIP_TIER_THRESHOLDS
   graceDays: number
   now: Date
+  minTier?: string | null
 }): DemotionDecision {
   const { currentTier, vipScore, pendingDemotion, demotionWarningAt, thresholds, graceDays, now } =
     args
 
   if (currentTier === "approved" || !(currentTier in thresholds)) {
     return { action: "noop" }
+  }
+
+  if (args.minTier && getTierIndex(args.minTier) >= getTierIndex(currentTier)) {
+    return pendingDemotion ? { action: "warning_cleared" } : { action: "noop" }
   }
 
   const retainThreshold = thresholds[currentTier as keyof typeof thresholds]
@@ -137,6 +142,7 @@ export const applyVipDemotionStep = createStep(
         thresholds,
         graceDays,
         now: new Date(),
+        minTier: score.min_tier,
       })
 
       if (decision.action === "noop") {

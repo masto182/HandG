@@ -176,6 +176,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
       metadata: c.metadata,
       vip_score: score?.vip_score || 0,
       current_tier: score?.current_tier || "pending",
+      min_tier: score?.min_tier ?? null,
       referral_count: referralCountMap.get(c.id) || 0,
       referred_by: refId
         ? {

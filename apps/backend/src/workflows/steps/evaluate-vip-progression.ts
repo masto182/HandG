@@ -23,11 +23,17 @@ type ProgressionResult = {
  *   - {action: 'promote', newTier} when ready to promote (all tiers including vip5 auto-promote)
  */
 export type ProgressionDecision =
-  | { action: "noop" }
-  | { action: "promote"; newTier: VipTier; previousTier: VipTier }
+  { action: "noop" } | { action: "promote"; newTier: VipTier; previousTier: VipTier }
 
-export function decideProgression(currentTier: VipTier, vipScore: number): ProgressionDecision {
-  const eligibleTier = getHighestEligibleTier(vipScore)
+export function decideProgression(
+  currentTier: VipTier,
+  vipScore: number,
+  minTier?: string | null
+): ProgressionDecision {
+  let eligibleTier = getHighestEligibleTier(vipScore)
+  if (minTier && getTierIndex(minTier) > getTierIndex(eligibleTier)) {
+    eligibleTier = minTier as VipTier
+  }
   const currentIdx = getTierIndex(currentTier)
   const eligibleIdx = getTierIndex(eligibleTier)
 
@@ -53,7 +59,11 @@ export const evaluateVipProgressionStep = createStep(
         return new StepResponse<ProgressionResult>({ promoted: false, new_tier: null })
       }
 
-      const decision = decideProgression(scoreRecord.current_tier as VipTier, input.vip_score)
+      const decision = decideProgression(
+        scoreRecord.current_tier as VipTier,
+        input.vip_score,
+        scoreRecord.min_tier
+      )
 
       if (decision.action === "noop") {
         return new StepResponse<ProgressionResult>({ promoted: false, new_tier: null })

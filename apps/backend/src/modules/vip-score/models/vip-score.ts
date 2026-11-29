@@ -16,6 +16,7 @@ const VipScore = model.define("vip_score", {
   last_evaluated_at: model.dateTime().nullable(),
   lifetime_points: model.number().default(0),
   last_reconciled_at: model.dateTime().nullable(),
+  min_tier: model.text().nullable(),
 })
 
 export default VipScore
