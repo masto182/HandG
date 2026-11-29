@@ -15,6 +15,13 @@ jest.mock("./inventory", () => ({
 jest.mock("./breweries-hydrate", () => ({
   hydrateProductBreweries: async () => undefined,
 }))
+jest.mock("@lib/util/sort-products", () => ({
+  sortProducts: (products: any[]) =>
+    [...products].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    ),
+}))
 
 import { sdk } from "@lib/config"
 import {
