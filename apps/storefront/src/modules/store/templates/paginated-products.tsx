@@ -1,4 +1,4 @@
-import { listProducts, listProductsWithSort } from "@lib/data/products"
+import { listProductsByIds, listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import ProductPreview from "@modules/products/components/product-preview"
 import ProductListItem from "@modules/products/components/product-list-item"
@@ -99,26 +99,32 @@ async function fetchSearchPage(
   }
 }
 
-// Full candidate id list (bounded by the backend's MAX_LIMIT) — still needed
-// for the on_sale path, which requires a JS pass over Medusa pricing data
-// that MeiliSearch doesn't index.
+// Full candidate id list — still needed for the on_sale path, which requires a
+// JS pass over Medusa pricing data that MeiliSearch doesn't index. The backend
+// caps `limit` at 300 per request, so page through with `offset`.
 async function fetchAllFilteredIds(
   filterParams: FilterParams,
   sortBy?: SortOptions,
 ): Promise<string[]> {
-  const params = buildSearchParams(filterParams, sortBy)
-  params.set("limit", "300")
+  const PAGE = 300
+  const ids: string[] = []
 
   try {
-    const data = await sdk.client.fetch<{ hits: any[] }>(
-      `/store/search?${params.toString()}`,
-      { method: "GET", next: { revalidate: 0 } },
-    )
-    const hits = data.hits || []
-    if (hits.length > 0) {
-      return hits.map((h: any) => h.id)
+    for (let page = 0; page < 5; page++) {
+      const params = buildSearchParams(filterParams, sortBy)
+      params.set("limit", String(PAGE))
+      params.set("offset", String(page * PAGE))
+      const data = await sdk.client.fetch<{ hits: any[]; totalHits?: number }>(
+        `/store/search?${params.toString()}`,
+        { method: "GET", next: { revalidate: 0 } },
+      )
+      const hits = data.hits || []
+      ids.push(...hits.map((h: any) => h.id))
+      if (hits.length < PAGE || ids.length >= (data.totalHits ?? 0)) break
     }
   } catch {}
+
+  if (ids.length > 0) return Array.from(new Set(ids))
 
   return fallbackFilterByMetadata(filterParams)
 }
@@ -130,30 +136,30 @@ async function hydrateProductsInOrder(
   ids: string[],
   countryCode: string,
 ): Promise<any[]> {
-  if (ids.length === 0) return []
-  const {
-    response: { products },
-  } = await listProducts({
-    pageParam: 1,
-    queryParams: { id: ids, limit: ids.length } as any,
-    countryCode,
-  })
-  const byId = new Map(products.map((p: any) => [p.id, p]))
-  return ids.map((id) => byId.get(id)).filter(Boolean)
+  return listProductsByIds({ ids, countryCode })
 }
 
 async function fallbackFilterByMetadata(
   filterParams: FilterParams,
 ): Promise<string[]> {
   try {
-    const data = await sdk.client.fetch<{ products: any[] }>(
-      // +variants.inventory_quantity removed (Medusa 2.15.2 list-endpoint bug);
-      // the `available` filter falls back to "stock = 1 unknown" when the
-      // field is absent, which is the safe default (don't hide products).
-      "/store/products?limit=200&fields=id,handle,metadata,+metadata,+tags,*variants.id",
-      { method: "GET", cache: "no-store" },
+    const PAGE = 300
+    const raw: any[] = []
+    for (let page = 0; page < 5; page++) {
+      const data = await sdk.client.fetch<{ products: any[]; count?: number }>(
+        // +variants.inventory_quantity removed (Medusa 2.15.2 list-endpoint bug);
+        // the `available` filter falls back to "stock = 1 unknown" when the
+        // field is absent, which is the safe default (don't hide products).
+        `/store/products?limit=${PAGE}&offset=${page * PAGE}&order=-created_at&fields=id,handle,metadata,+metadata,+tags,*variants.id`,
+        { method: "GET", cache: "no-store" },
+      )
+      const batch = data.products || []
+      raw.push(...batch)
+      if (batch.length < PAGE || raw.length >= (data.count ?? 0)) break
+    }
+    const products: any[] = Array.from(
+      new Map(raw.map((p: any) => [p.id, p])).values(),
     )
-    const products: any[] = data.products || []
 
     return products
       .filter((p) => {
@@ -313,7 +319,7 @@ export default async function PaginatedProducts({
   }
 
   if (sortBy === "created_at") {
-    queryParams["order"] = "created_at"
+    queryParams["order"] = "-created_at"
   }
 
   const region = await getRegion(countryCode)

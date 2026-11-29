@@ -5,7 +5,7 @@ import TrustBar from "@modules/home/components/trust-bar"
 import NewArrivals from "@modules/home/components/new-arrivals"
 import FeaturedBreweries from "@modules/home/components/featured-breweries"
 import { getRegion } from "@lib/data/regions"
-import { listProducts } from "@lib/data/products"
+import { listAllProducts } from "@lib/data/products"
 import { getMembershipStatus, isApprovedMember } from "@lib/data/membership"
 import { listBreweries } from "@lib/data/breweries"
 import { getEarlyAccessConfig } from "@lib/data/early-access"
@@ -36,8 +36,8 @@ export default async function Home() {
   // products + breweries are independent of each other — fetch in parallel,
   // each degrading gracefully to [] on error (preserves prior try/catch behaviour).
   const [products, breweries] = await Promise.all([
-    listProducts({ queryParams: { limit: 200 }, countryCode: "au" })
-      .then(({ response }) => response.products || [])
+    listAllProducts({ countryCode: "au" })
+      .then(({ products }) => products)
       .catch(() => [] as any[]),
     listBreweries().catch(() => [] as any[]),
   ])

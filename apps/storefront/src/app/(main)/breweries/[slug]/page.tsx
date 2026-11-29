@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { listProducts } from "@lib/data/products"
+import { listProductsByIds } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { getMembershipStatus, isApprovedMember } from "@lib/data/membership"
 import { breweryLabel } from "@lib/util/brewery-label"
@@ -72,10 +72,8 @@ export default async function BreweryDetailPage(props: Props) {
   let products: any[] = []
   if (product_ids.length) {
     try {
-      const {
-        response: { products: linkedProducts },
-      } = await listProducts({
-        queryParams: { id: product_ids, limit: product_ids.length },
+      const linkedProducts = await listProductsByIds({
+        ids: product_ids,
         countryCode: "au",
       })
       products = (linkedProducts || []).filter((p: any) => {

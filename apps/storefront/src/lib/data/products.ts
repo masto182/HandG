@@ -89,12 +89,13 @@ export const listProducts = async ({
       })
       const hiddenCount = products.length - visible.length
       const visibleCount = Math.max(visible.length, count - hiddenCount)
+      const hasMore = count > offset + limit
 
       const hydrated = (await hydrateInventoryQuantity(
         visible as unknown as Parameters<typeof hydrateInventoryQuantity>[0],
       )) as unknown as HttpTypes.StoreProduct[]
       await hydrateProductBreweries(hydrated as any)
-      const nextPage = visibleCount > offset + limit ? pageParam + 1 : null
+      const nextPage = hasMore ? _pageParam + 1 : null
 
       return {
         response: {
@@ -107,9 +108,109 @@ export const listProducts = async ({
     })
 }
 
+const ALL_PRODUCTS_PAGE_SIZE = 300
+const ALL_PRODUCTS_MAX_PAGES = 5
+const IDS_CHUNK_SIZE = 100
+
 /**
- * This will fetch 100 products to the Next.js cache and sort them based on the sortBy parameter.
- * It will then return the paginated products based on the page and limit parameters.
+ * Fetches every visible product (newest first by default), not just one page.
+ * Requests a single page of 300 and only follows `nextPage` if the catalogue
+ * is larger. Dedupes by id because offset paging over equal `created_at`
+ * values is not guaranteed stable across pages.
+ */
+export const listAllProducts = async ({
+  queryParams,
+  countryCode,
+  regionId,
+}: {
+  queryParams?: HttpTypes.FindParams & HttpTypes.StoreProductListParams
+  countryCode?: string
+  regionId?: string
+}): Promise<{ products: HttpTypes.StoreProduct[]; count: number }> => {
+  const params = {
+    order: "-created_at",
+    ...queryParams,
+    limit: ALL_PRODUCTS_PAGE_SIZE,
+  }
+
+  const seen = new Set<string>()
+  const all: HttpTypes.StoreProduct[] = []
+  let count = 0
+  let page: number | null = 1
+
+  for (let i = 0; page !== null && i < ALL_PRODUCTS_MAX_PAGES; i++) {
+    let res: Awaited<ReturnType<typeof listProducts>>
+    try {
+      res = await listProducts({
+        pageParam: page,
+        queryParams: params,
+        countryCode,
+        regionId,
+      })
+    } catch (err) {
+      if (i === 0) throw err
+      console.error("listAllProducts: page", page, "failed", err)
+      break
+    }
+    count = res.response.count
+    for (const p of res.response.products) {
+      if (seen.has(p.id)) continue
+      seen.add(p.id)
+      all.push(p)
+    }
+    page = res.nextPage
+  }
+
+  if (page !== null) {
+    console.error(
+      `listAllProducts: stopped at ${all.length} products; more remain (page cap ${ALL_PRODUCTS_MAX_PAGES})`,
+    )
+  }
+
+  return { products: all, count: Math.max(count, all.length) }
+}
+
+/**
+ * Fetches products for an explicit id list in chunks (keeps the query string
+ * and `limit` bounded) and returns them in the requested id order.
+ */
+export const listProductsByIds = async ({
+  ids,
+  countryCode,
+  queryParams,
+}: {
+  ids: string[]
+  countryCode: string
+  queryParams?: HttpTypes.FindParams & HttpTypes.StoreProductListParams
+}): Promise<HttpTypes.StoreProduct[]> => {
+  if (!ids.length) return []
+
+  const chunks: string[][] = []
+  for (let i = 0; i < ids.length; i += IDS_CHUNK_SIZE) {
+    chunks.push(ids.slice(i, i + IDS_CHUNK_SIZE))
+  }
+
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      listProducts({
+        pageParam: 1,
+        queryParams: { ...queryParams, id: chunk, limit: chunk.length },
+        countryCode,
+      }).then(({ response }) => response.products),
+    ),
+  )
+
+  const byId = new Map<string, HttpTypes.StoreProduct>()
+  for (const p of results.flat()) byId.set(p.id, p)
+  return ids
+    .map((id) => byId.get(id))
+    .filter(Boolean) as HttpTypes.StoreProduct[]
+}
+
+/**
+ * Loads every matching product, sorts them by the sortBy parameter, then
+ * returns the requested page. Sorting happens in memory, so it covers the
+ * whole result set rather than the first N rows.
  */
 export const listProductsWithSort = async ({
   page = 0,
@@ -128,14 +229,8 @@ export const listProductsWithSort = async ({
 }> => {
   const limit = queryParams?.limit || 12
 
-  const {
-    response: { products, count },
-  } = await listProducts({
-    pageParam: 0,
-    queryParams: {
-      ...queryParams,
-      limit: 100,
-    },
+  const { products, count } = await listAllProducts({
+    queryParams,
     countryCode,
   })
 
