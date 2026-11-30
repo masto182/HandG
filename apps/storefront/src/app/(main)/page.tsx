@@ -63,9 +63,14 @@ export default async function Home() {
         ? new Date(p.metadata.release_at).getTime() || 0
         : 0,
     )
-  const recentProducts = [...products]
-    .sort((a, b) => arrivedAt(b) - arrivedAt(a))
-    .slice(0, 8)
+  const stockOf = (p: any) =>
+    p.variants?.reduce(
+      (sum: number, v: any) => sum + (v.inventory_quantity ?? 0),
+      0,
+    ) ?? 0
+  const newestFirst = [...products].sort((a, b) => arrivedAt(b) - arrivedAt(a))
+  const inStock = newestFirst.filter((p) => stockOf(p) > 0)
+  const recentProducts = (inStock.length ? inStock : newestFirst).slice(0, 8)
 
   return (
     <>
