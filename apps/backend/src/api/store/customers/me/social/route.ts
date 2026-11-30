@@ -1,5 +1,6 @@
 import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Modules } from "@medusajs/framework/utils"
+import { awardSocialHandlePoints } from "../../../../../lib/social-handle-points"
 import {
   isBlank,
   normalizeInstagram,
@@ -23,13 +24,13 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const customerService = req.scope.resolve(Modules.CUSTOMER) as any
   const existing = await customerService.retrieveCustomer(customerId)
 
-  await customerService.updateCustomers(customerId, {
-    metadata: {
-      ...(existing.metadata ?? {}),
-      instagram,
-      untappd_id: untappd,
-    },
-  })
+  const metadata = {
+    ...(existing.metadata ?? {}),
+    instagram,
+    untappd_id: untappd,
+  }
+  await customerService.updateCustomers(customerId, { metadata })
+  await awardSocialHandlePoints(req.scope, customerId, metadata)
 
   res.json({ instagram, untappd_id: untappd })
 }

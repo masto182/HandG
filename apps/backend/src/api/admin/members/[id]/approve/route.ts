@@ -4,6 +4,8 @@ import { REFERRAL_MODULE } from "../../../../../modules/referral"
 import { VIP_SCORE_MODULE } from "../../../../../modules/vip-score"
 import evaluateVipProgressionWorkflow from "../../../../../workflows/evaluate-vip-progression"
 import { createInboxNotification } from "../../../../../lib/create-inbox-notification"
+import { awardSocialHandlePoints } from "../../../../../lib/social-handle-points"
+import { Modules } from "@medusajs/framework/utils"
 
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { id } = req.params
@@ -41,6 +43,12 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   }
 
   // Welcome notification for the approved member.
+  const customerService = req.scope.resolve(Modules.CUSTOMER) as any
+  customerService
+    .retrieveCustomer(id, { select: ["id", "metadata"] })
+    .then((c: any) => awardSocialHandlePoints(req.scope, id, c.metadata))
+    .catch(() => {})
+
   createInboxNotification(
     req.scope,
     id,

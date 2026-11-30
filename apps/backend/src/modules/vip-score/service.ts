@@ -9,7 +9,10 @@ export const VIP_EVENT_TYPES = {
   ONBOARDING_STEP: "onboarding_step",
   REFERRAL_SIGNUP: "referral_signup",
   ADMIN_ADJUSTMENT: "admin_adjustment",
+  SOCIAL_HANDLE: "social_handle",
 } as const
+
+export const SOCIAL_HANDLE_POINTS = 10
 
 class VipScoreModuleService extends MedusaService({
   VipScore,
@@ -114,6 +117,31 @@ class VipScoreModuleService extends MedusaService({
       grouped[e.type].count += 1
     }
     return Object.entries(grouped).map(([type, data]) => ({ type, ...data }))
+  }
+
+  async syncSocialHandlePoints(
+    customerId: string,
+    platform: string,
+    target: number
+  ): Promise<number> {
+    const events = await this.listVipEvents({
+      customer_id: customerId,
+      type: VIP_EVENT_TYPES.SOCIAL_HANDLE,
+    })
+    const net = events
+      .filter((e: any) => e.reference_id.startsWith(`${platform}:`))
+      .reduce((sum: number, e: any) => sum + (e.points ?? 0), 0)
+    const delta = target - net
+    if (delta === 0) return 0
+    await this.createVipEvents({
+      customer_id: customerId,
+      type: VIP_EVENT_TYPES.SOCIAL_HANDLE,
+      reference_id: `${platform}:${Date.now()}`,
+      points: delta,
+      note: delta > 0 ? `${platform} handle added` : `${platform} handle marked invalid`,
+    })
+    await this.updateLifetimePoints(customerId)
+    return delta
   }
 
   private async updateLifetimePoints(customerId: string): Promise<void> {

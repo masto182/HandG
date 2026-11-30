@@ -411,6 +411,32 @@ const MembersPage = () => {
     }
   }
 
+  const setSocialValid = async (id: string, platform: "instagram" | "untappd", valid: boolean) => {
+    setActioning(true)
+    try {
+      const r = await sdk.client.fetch<{
+        points_delta: number
+        social_flags: Record<string, string>
+      }>(`/admin/members/${id}/social-handle`, {
+        method: "POST",
+        body: { platform, valid },
+      })
+      toast.success(
+        `${platform === "instagram" ? "Instagram" : "Untappd"} handle marked ${valid ? "valid" : "invalid"}${r.points_delta ? ` (${r.points_delta > 0 ? "+" : ""}${r.points_delta} pts)` : ""}`
+      )
+      setDrawer((d) =>
+        d && d.id === id
+          ? { ...d, metadata: { ...(d.metadata ?? {}), social_flags: r.social_flags } }
+          : d
+      )
+      reload()
+    } catch {
+      toast.error("Failed to update handle status")
+    } finally {
+      setActioning(false)
+    }
+  }
+
   const confirmAndRun = async (
     id: string,
     action: "reject" | "suspend" | "reactivate",
@@ -688,6 +714,7 @@ const MembersPage = () => {
         actioning={actioning}
         onClose={() => setDrawer(null)}
         onMinTierChange={setMinTier}
+        onSocialValidChange={setSocialValid}
         onApprove={approve}
         onReject={(id) =>
           confirmAndRun(id, "reject", {
@@ -741,7 +768,7 @@ const MemberDrawer = ({
   actioning,
   onClose,
   onMinTierChange,
-  onApprove,
+  onSocialValidChange,
   onReject,
   onSuspend,
   onReactivate,
@@ -752,6 +779,7 @@ const MemberDrawer = ({
   actioning: boolean
   onClose: () => void
   onMinTierChange: (id: string, minTier: string | null) => void
+  onSocialValidChange: (id: string, platform: "instagram" | "untappd", valid: boolean) => void
   onApprove: (id: string) => void
   onReject: (id: string) => void
   onSuspend: (id: string) => void
@@ -826,6 +854,50 @@ const MemberDrawer = ({
                     "—"
                   )}
                 </Row>
+                {(md.instagram || md.untappd_id) && (
+                  <Row label="Handles valid">
+                    <div className="flex flex-wrap gap-2">
+                      {md.instagram && (
+                        <Button
+                          size="small"
+                          variant="secondary"
+                          disabled={actioning}
+                          onClick={() =>
+                            onSocialValidChange(
+                              member.id,
+                              "instagram",
+                              md.social_flags?.instagram === "invalid"
+                            )
+                          }
+                        >
+                          Instagram:{" "}
+                          {md.social_flags?.instagram === "invalid"
+                            ? "invalid (mark valid)"
+                            : "valid (mark invalid)"}
+                        </Button>
+                      )}
+                      {md.untappd_id && (
+                        <Button
+                          size="small"
+                          variant="secondary"
+                          disabled={actioning}
+                          onClick={() =>
+                            onSocialValidChange(
+                              member.id,
+                              "untappd",
+                              md.social_flags?.untappd === "invalid"
+                            )
+                          }
+                        >
+                          Untappd:{" "}
+                          {md.social_flags?.untappd === "invalid"
+                            ? "invalid (mark valid)"
+                            : "valid (mark invalid)"}
+                        </Button>
+                      )}
+                    </div>
+                  </Row>
+                )}
                 <Row label="Signed up">{fmtDate(member.created_at)}</Row>
                 <Row label="Last active">
                   <Badge
