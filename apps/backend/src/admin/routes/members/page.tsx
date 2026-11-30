@@ -798,6 +798,20 @@ const MemberDrawer = ({
                   <span className="text-ui-fg-subtle">{md.why_join || "—"}</span>
                 </Row>
                 <Row label="Favourite brewery">{md.favourite_brewery || "—"}</Row>
+                <Row label="Instagram">
+                  {md.instagram ? (
+                    <a
+                      className="text-ui-fg-interactive hover:underline"
+                      href={`https://instagram.com/${md.instagram}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @{md.instagram}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </Row>
                 <Row label="Untappd">
                   {md.untappd_id ? (
                     <a

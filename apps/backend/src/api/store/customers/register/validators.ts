@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { safeText } from "../../../../lib/util/sanitize-text"
+import { normalizeInstagram } from "../../../../lib/util/social-handles"
 
 const REFERRAL_CODE_RE = /^[A-Z0-9-]{4,32}$/i
 const UNTAPPD_ID_RE = /^[A-Za-z0-9._-]{1,40}$/
@@ -46,6 +47,11 @@ export const RegisterCustomerSchema = z.object({
     .string()
     .optional()
     .refine((c) => !c || UNTAPPD_ID_RE.test(c), "Invalid Untappd id format"),
+  instagram: z
+    .string()
+    .optional()
+    .refine((c) => !c || normalizeInstagram(c) !== null, "Invalid Instagram handle")
+    .transform((c) => (c ? (normalizeInstagram(c) ?? undefined) : undefined)),
 })
 
 export type RegisterCustomerInput = z.infer<typeof RegisterCustomerSchema>

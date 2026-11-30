@@ -5,6 +5,8 @@ export type OwnerOrderAlert = {
   orderDisplayId: string
   customerEmail: string
   customerName: string
+  instagram?: string | null
+  untappd?: string | null
   items: { title: string; quantity: number; unit_price: number }[]
   total: number
   subtotal?: number
@@ -57,9 +59,24 @@ export function buildOwnerOrderAlert(alert: OwnerOrderAlert, adminBaseUrl: strin
       ? `Discount${alert.promotionCodes?.length ? ` (${alert.promotionCodes.join(", ")})` : ""}: -${money(alert.discountTotal, alert.currencyCode)}`
       : null,
   ].filter((l): l is string => !!l)
+  const socialText = [
+    alert.instagram
+      ? `Instagram: @${alert.instagram} https://instagram.com/${alert.instagram}`
+      : null,
+    alert.untappd ? `Untappd: @${alert.untappd} https://untappd.com/user/${alert.untappd}` : null,
+  ].filter((l): l is string => !!l)
+  const socialHtml = [
+    alert.instagram
+      ? `Instagram: <a href="https://instagram.com/${escapeHtml(alert.instagram)}">@${escapeHtml(alert.instagram)}</a><br/>`
+      : "",
+    alert.untappd
+      ? `Untappd: <a href="https://untappd.com/user/${escapeHtml(alert.untappd)}">@${escapeHtml(alert.untappd)}</a><br/>`
+      : "",
+  ].join("")
   const text = [
     `Order #${alert.orderDisplayId}`,
     `Customer: ${alert.customerName} <${alert.customerEmail}>`,
+    ...socialText,
     `Fulfilment: ${fulfilment}`,
     `Payment: ${payment}`,
     ...breakdown,
@@ -71,7 +88,7 @@ export function buildOwnerOrderAlert(alert: OwnerOrderAlert, adminBaseUrl: strin
   ].join("\n")
   const html = [
     `<h2>Order #${escapeHtml(alert.orderDisplayId)}</h2>`,
-    `<p>Customer: ${escapeHtml(alert.customerName)} &lt;${escapeHtml(alert.customerEmail)}&gt;<br/>`,
+    `<p>Customer: ${escapeHtml(alert.customerName)} &lt;${escapeHtml(alert.customerEmail)}&gt;<br/>${socialHtml}`,
     `Fulfilment: ${fulfilment}<br/>Payment: <strong>${escapeHtml(payment)}</strong><br/>${breakdown.map((l) => `${escapeHtml(l)}<br/>`).join("")}Total: ${escapeHtml(total)}</p>`,
     `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`,
     `<p><a href="${escapeHtml(link)}">Open in admin</a></p>`,

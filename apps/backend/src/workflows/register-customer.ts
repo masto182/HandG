@@ -20,6 +20,7 @@ type RegisterCustomerInput = {
   favourite_brewery: string
   referral_code?: string
   untappd_id?: string
+  instagram?: string
 }
 
 const registerCustomerWorkflow = createWorkflow(
@@ -42,6 +43,7 @@ const registerCustomerWorkflow = createWorkflow(
           why_join: data.input.why_join,
           favourite_brewery: data.input.favourite_brewery,
           untappd_id: data.input.untappd_id || null,
+          instagram: data.input.instagram || null,
           status: "pending",
         },
       },
@@ -58,20 +60,15 @@ const registerCustomerWorkflow = createWorkflow(
       group_name: "pending",
     })
 
-    const referralInput = transform(
-      { referralResult, customerId, input },
-      (data: any) => ({
-        referrer_customer_id: data.referralResult.referrer_customer_id,
-        referred_customer_id: data.customerId,
-        referral_code: data.input.referral_code || "",
-      })
-    )
+    const referralInput = transform({ referralResult, customerId, input }, (data: any) => ({
+      referrer_customer_id: data.referralResult.referrer_customer_id,
+      referred_customer_id: data.customerId,
+      referral_code: data.input.referral_code || "",
+    }))
 
-    when(referralResult, (result: any) => !!result.referrer_customer_id).then(
-      function () {
-        createReferralStep(referralInput)
-      }
-    )
+    when(referralResult, (result: any) => !!result.referrer_customer_id).then(function () {
+      createReferralStep(referralInput)
+    })
 
     return new WorkflowResponse(customer)
   }

@@ -38,7 +38,10 @@ export default function ApplyForm() {
       why_join: form.get("why_join") as string,
       favourite_brewery: form.get("favourite_brewery") as string,
       referral_code: (form.get("referral_code") as string) || undefined,
-      untappd_id: (form.get("untappd_id") as string) || undefined,
+      untappd_id:
+        (form.get("untappd_id") as string)?.trim().replace(/^@+/, "") ||
+        undefined,
+      instagram: (form.get("instagram") as string)?.trim() || undefined,
     }
 
     const today = new Date()
@@ -228,6 +231,36 @@ export default function ApplyForm() {
           name="favourite_brewery"
           required
           placeholder="Your go-to sources"
+          className="bg-hg-surface border border-hg-border rounded-lg px-4 py-2.5 text-sm text-hg-text focus:border-hg-gold focus:outline-none"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="apply-instagram"
+          className="text-xs text-hg-text-secondary"
+        >
+          Instagram handle (optional)
+        </label>
+        <input
+          id="apply-instagram"
+          name="instagram"
+          placeholder="@yourhandle"
+          className="bg-hg-surface border border-hg-border rounded-lg px-4 py-2.5 text-sm text-hg-text focus:border-hg-gold focus:outline-none"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="apply-untappd"
+          className="text-xs text-hg-text-secondary"
+        >
+          Untappd username (optional)
+        </label>
+        <input
+          id="apply-untappd"
+          name="untappd_id"
+          placeholder="yourusername"
           className="bg-hg-surface border border-hg-border rounded-lg px-4 py-2.5 text-sm text-hg-text focus:border-hg-gold focus:outline-none"
         />
       </div>

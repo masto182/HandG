@@ -4,6 +4,7 @@ import ProfilePhone from "@modules/account//components/profile-phone"
 import ProfileBillingAddress from "@modules/account/components/profile-billing-address"
 import ProfileEmail from "@modules/account/components/profile-email"
 import ProfileName from "@modules/account/components/profile-name"
+import ProfileSocial from "@modules/account/components/profile-social"
 import ProfilePassword from "@modules/account/components/profile-password"
 import AvatarUpload from "@modules/account/components/avatar-upload"
 import { notFound } from "next/navigation"
@@ -45,6 +46,7 @@ export default async function Profile() {
           <ProfileName customer={customer} />
           <ProfileEmail customer={customer} />
           <ProfilePhone customer={customer} />
+          <ProfileSocial customer={customer} />
           <ProfilePassword customer={customer} />
           <ProfileBillingAddress customer={customer} regions={regions} />
         </div>

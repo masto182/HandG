@@ -73,6 +73,25 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   return updateRes
 }
 
+export const updateSocialHandles = async (body: {
+  instagram: string
+  untappd_id: string
+}) => {
+  const headers = { ...(await getAuthHeaders()) }
+
+  const res = await sdk.client
+    .fetch<{ instagram: string | null; untappd_id: string | null }>(
+      "/store/customers/me/social",
+      { method: "POST", headers, body },
+    )
+    .catch(medusaError)
+
+  const cacheTag = await getCacheTag("customers")
+  revalidateTag(cacheTag)
+
+  return res
+}
+
 export async function signup(_currentState: unknown, _formData: FormData) {
   // Self-service signup is disabled on this members-only site.
   // Users apply via /apply (see apps/storefront/src/modules/apply) and are
