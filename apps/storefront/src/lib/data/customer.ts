@@ -73,10 +73,9 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   return updateRes
 }
 
-export const updateSocialHandles = async (body: {
-  instagram: string
-  untappd_id: string
-}) => {
+export const updateSocialHandles = async (
+  body: { instagram: string } | { untappd_id: string },
+) => {
   const headers = { ...(await getAuthHeaders()) }
 
   const res = await sdk.client
