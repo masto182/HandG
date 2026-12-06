@@ -6,12 +6,27 @@ import {
 } from "../../../../../modules/vip-score/onboarding-steps"
 import evaluateVipProgressionWorkflow from "../../../../../workflows/evaluate-vip-progression"
 import { createInboxNotification } from "../../../../../lib/create-inbox-notification"
+import { Modules } from "@medusajs/framework/utils"
+import { SOCIAL_STEP_IDS, socialStepsCompleted } from "../../../../../lib/social-handle-points"
+
+async function completedSteps(
+  scope: any,
+  customerId: string,
+  vipScoreService: any
+): Promise<string[]> {
+  const ledger: string[] = await vipScoreService.getCompletedOnboardingSteps(customerId)
+  const customerService = scope.resolve(Modules.CUSTOMER) as any
+  const customer = await customerService.retrieveCustomer(customerId, {
+    select: ["id", "metadata"],
+  })
+  return [...new Set([...ledger, ...socialStepsCompleted(customer.metadata)])]
+}
 
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const customerId = req.auth_context.actor_id
   const vipScoreService = req.scope.resolve(VIP_SCORE_MODULE) as any
 
-  const stepsCompleted = await vipScoreService.getCompletedOnboardingSteps(customerId)
+  const stepsCompleted = await completedSteps(req.scope, customerId, vipScoreService)
   const [scoreRecord] = await vipScoreService.listVipScores({
     customer_id: customerId,
   })
@@ -37,6 +52,9 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const customerId = req.auth_context.actor_id
   const { step_id } = req.body as { step_id: string }
 
+  if (SOCIAL_STEP_IDS.includes(step_id)) {
+    return res.status(400).json({ message: "Complete this step by saving it on your profile" })
+  }
   if (!step_id || !ONBOARDING_STEPS[step_id]) {
     return res.status(400).json({ message: `Unknown step_id: ${step_id}` })
   }
@@ -72,7 +90,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
       )
     }
 
-    const stepsCompleted = await vipScoreService.getCompletedOnboardingSteps(customerId)
+    const stepsCompleted = await completedSteps(req.scope, customerId, vipScoreService)
     const [scoreRecord] = await vipScoreService.listVipScores({
       customer_id: customerId,
     })

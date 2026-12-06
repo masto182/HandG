@@ -29,7 +29,7 @@ const sync = (ctx: any, platform: string, target: number) =>
 describe("syncSocialHandlePoints", () => {
   it("awards points once and is idempotent", async () => {
     const ctx = makeCtx()
-    expect(await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)).toBe(10)
+    expect(await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)).toBe(SOCIAL_HANDLE_POINTS)
     expect(await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)).toBe(0)
     expect(ctx.events).toHaveLength(1)
     expect(ctx.lifetimeUpdates).toBe(1)
@@ -38,17 +38,17 @@ describe("syncSocialHandlePoints", () => {
   it("tracks each platform separately", async () => {
     const ctx = makeCtx()
     await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)
-    expect(await sync(ctx, "untappd", SOCIAL_HANDLE_POINTS)).toBe(10)
-    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(20)
+    expect(await sync(ctx, "untappd", SOCIAL_HANDLE_POINTS)).toBe(SOCIAL_HANDLE_POINTS)
+    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(2 * SOCIAL_HANDLE_POINTS)
   })
 
   it("reverses points when marked invalid and restores when valid again", async () => {
     const ctx = makeCtx()
     await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)
-    expect(await sync(ctx, "instagram", 0)).toBe(-10)
+    expect(await sync(ctx, "instagram", 0)).toBe(-SOCIAL_HANDLE_POINTS)
     expect(await sync(ctx, "instagram", 0)).toBe(0)
-    expect(await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)).toBe(10)
-    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(10)
+    expect(await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)).toBe(SOCIAL_HANDLE_POINTS)
+    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(SOCIAL_HANDLE_POINTS)
   })
 
   it("does not touch another platform's points when reversing", async () => {
@@ -56,7 +56,7 @@ describe("syncSocialHandlePoints", () => {
     await sync(ctx, "instagram", SOCIAL_HANDLE_POINTS)
     await sync(ctx, "untappd", SOCIAL_HANDLE_POINTS)
     await sync(ctx, "instagram", 0)
-    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(10)
+    expect(ctx.events.reduce((s: number, e: Ev) => s + e.points, 0)).toBe(SOCIAL_HANDLE_POINTS)
   })
 
   it("never goes negative when invalid before any award", async () => {

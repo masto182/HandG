@@ -68,6 +68,18 @@ export const ONBOARDING_STEPS: Record<
     section: "account",
     description: "Choose exactly which alerts land in your inbox.",
   },
+  instagram_handle: {
+    label: "Add your Instagram",
+    points: 15,
+    section: "account",
+    description: "Tell us your Instagram so we know who you are.",
+  },
+  untappd_handle: {
+    label: "Add your Untappd",
+    points: 15,
+    section: "account",
+    description: "Link your Untappd username so we can talk beer with you.",
+  },
 }
 
 export const MAX_ONBOARDING_POINTS = Object.values(ONBOARDING_STEPS).reduce(

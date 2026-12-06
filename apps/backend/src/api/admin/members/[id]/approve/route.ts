@@ -5,6 +5,7 @@ import { VIP_SCORE_MODULE } from "../../../../../modules/vip-score"
 import evaluateVipProgressionWorkflow from "../../../../../workflows/evaluate-vip-progression"
 import { createInboxNotification } from "../../../../../lib/create-inbox-notification"
 import { awardSocialHandlePoints } from "../../../../../lib/social-handle-points"
+import { MAX_ONBOARDING_POINTS } from "../../../../../modules/vip-score/onboarding-steps"
 import { Modules } from "@medusajs/framework/utils"
 
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
@@ -54,7 +55,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     id,
     "welcome",
     "Welcome to Hops & Glory",
-    "You're in. Complete your setup and earn up to 110 VIP points.",
+    `You're in. Complete your setup and earn up to ${MAX_ONBOARDING_POINTS} VIP points.`,
     { cta: "/account/getting-started" }
   )
 

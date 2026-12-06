@@ -12,7 +12,7 @@ export const VIP_EVENT_TYPES = {
   SOCIAL_HANDLE: "social_handle",
 } as const
 
-export const SOCIAL_HANDLE_POINTS = 10
+export const SOCIAL_HANDLE_POINTS = 15
 
 class VipScoreModuleService extends MedusaService({
   VipScore,

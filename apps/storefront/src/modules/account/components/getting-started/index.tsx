@@ -21,6 +21,8 @@ const STEP_ICONS: Record<string, string> = {
   vip_view: "🏆",
   referral_view: "🤝",
   email_prefs: "✉️",
+  instagram_handle: "📸",
+  untappd_handle: "🍻",
 }
 
 const STEP_CTA: Record<string, { label: string; href: string }> = {
@@ -35,6 +37,8 @@ const STEP_CTA: Record<string, { label: string; href: string }> = {
   vip_view: { label: "View My Tier", href: "/account/vip" },
   referral_view: { label: "Get My Code", href: "/account/referrals" },
   email_prefs: { label: "Email Settings", href: "/account/email-settings" },
+  instagram_handle: { label: "Add Instagram", href: "/account/profile" },
+  untappd_handle: { label: "Add Untappd", href: "/account/profile" },
 }
 
 const SECTIONS = [
@@ -56,10 +60,17 @@ const SECTIONS = [
   {
     key: "account",
     title: "Your Account",
-    steps: ["address_added", "email_prefs"],
+    steps: [
+      "address_added",
+      "email_prefs",
+      "instagram_handle",
+      "untappd_handle",
+    ],
   },
   { key: "loyalty", title: "Loyalty", steps: ["vip_view", "referral_view"] },
 ]
+
+const PROFILE_STEPS = new Set(["instagram_handle", "untappd_handle"])
 
 type StepRowProps = {
   stepId: string
@@ -87,7 +98,7 @@ function StepRow({
   const router = useRouter()
 
   const handleCta = async () => {
-    if (!completed) {
+    if (!completed && !PROFILE_STEPS.has(stepId)) {
       // Fire toast immediately before navigating so the user sees it
       const icon = ONBOARDING_STEP_ICONS[stepId] ?? "✓"
       toast.success(`${icon} ${title}`, {

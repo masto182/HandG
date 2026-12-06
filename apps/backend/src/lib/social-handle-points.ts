@@ -3,6 +3,16 @@ import { VIP_SCORE_MODULE } from "../modules/vip-score"
 import { SOCIAL_HANDLE_POINTS } from "../modules/vip-score/service"
 import evaluateVipProgressionWorkflow from "../workflows/evaluate-vip-progression"
 
+export const SOCIAL_STEP_IDS = ["instagram_handle", "untappd_handle"]
+
+export function socialStepsCompleted(metadata: Record<string, any> | null): string[] {
+  const flags = (metadata?.social_flags ?? {}) as Record<string, string>
+  const steps: string[] = []
+  if (metadata?.instagram && flags.instagram !== "invalid") steps.push("instagram_handle")
+  if (metadata?.untappd_id && flags.untappd !== "invalid") steps.push("untappd_handle")
+  return steps
+}
+
 export async function awardSocialHandlePoints(
   scope: MedusaContainer,
   customerId: string,

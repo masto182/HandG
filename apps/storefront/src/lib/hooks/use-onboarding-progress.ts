@@ -34,6 +34,8 @@ export const ONBOARDING_STEP_ICONS: Record<string, string> = {
   vip_view: "🏆",
   referral_view: "🤝",
   email_prefs: "✉️",
+  instagram_handle: "📸",
+  untappd_handle: "🍻",
 }
 
 async function fetchOnboardingProgress(): Promise<OnboardingProgress> {
