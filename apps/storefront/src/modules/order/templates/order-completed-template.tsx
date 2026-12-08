@@ -66,7 +66,7 @@ export default async function OrderCompletedTemplate({
             ordersEmail={ordersEmail}
             payidAlias={payidAlias}
           />
-          <Help />
+          <Help email={ordersEmail} />
         </div>
       </div>
     </div>
