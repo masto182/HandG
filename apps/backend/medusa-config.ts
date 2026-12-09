@@ -81,7 +81,6 @@ module.exports = defineConfig({
     { resolve: "./src/modules/specials-batch" },
     { resolve: "./src/modules/analytics" },
     { resolve: "./src/modules/email-log" },
-    { resolve: "@medusajs/index" },
     {
       resolve: "@medusajs/medusa/file",
       options: {

@@ -19,6 +19,6 @@ Global conventions in `~/.snowflake/cortex/AGENTS.md` still apply.
 - `link.create` shape: `{ [MODULE_NAME]: { field_id: value } }` — module name (not `module_model`) is the key.
 - Custom CLI scripts: `npx medusa exec ./src/scripts/file.ts`.
 - `POST /admin/products` does NOT process `sales_channels` in creation — must update separately.
-- After bulk product changes, truncate `index_data`, `index_relation`, `index_sync` and DELETE `index_metadata`, then restart backend.
+- The Index Module is removed (deprecated in 2.22.7; Medusa now uses cross-module joins). Do not re-add `@medusajs/index` or `MEDUSA_FF_INDEX_ENGINE`; no index reset is needed after bulk product changes.
 - Subscribers go in `src/subscribers/` with a `SubscriberConfig` export.
 - Country-code routing was REMOVED from storefront — never reintroduce `[countryCode]` segments or redirects.

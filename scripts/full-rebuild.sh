@@ -26,10 +26,6 @@ cd "$BACKEND_DIR"
 echo "=== Run migrations ==="
 pnpm exec medusa db:migrate --execute-safe-links 2>&1 | grep -E "Completed|Migrated|error|Error" | tail -20
 
-echo "=== Reset index module ==="
-docker exec "$POSTGRES_CONTAINER" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-  -c "TRUNCATE index_data, index_relation CASCADE; DELETE FROM index_metadata;" || true
-
 echo "=== Create admin user ==="
 pnpm exec medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD" 2>&1 | grep -E "created|error" || true
 

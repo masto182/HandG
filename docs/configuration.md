@@ -28,13 +28,12 @@ Used by `docker-compose.yml` only.
 
 ### Database / cache / search
 
-| Variable                 | Required | Notes                                                     |
-| ------------------------ | -------- | --------------------------------------------------------- |
-| `DATABASE_URL`           | yes      | Postgres connection string. Use `sslmode=require` in prod |
-| `REDIS_URL`              | yes      |                                                           |
-| `MEILI_HOST`             | yes      |                                                           |
-| `MEILI_MASTER_KEY`       | yes      |                                                           |
-| `MEDUSA_FF_INDEX_ENGINE` | no       | `true` to enable Medusa's index engine                    |
+| Variable           | Required | Notes                                                     |
+| ------------------ | -------- | --------------------------------------------------------- |
+| `DATABASE_URL`     | yes      | Postgres connection string. Use `sslmode=require` in prod |
+| `REDIS_URL`        | yes      |                                                           |
+| `MEILI_HOST`       | yes      |                                                           |
+| `MEILI_MASTER_KEY` | yes      |                                                           |
 
 ### Auth secrets
 

@@ -115,14 +115,6 @@ visual regression tests are critical.
   `SEED_TEST_ACCOUNTS=true` and check the `customer_group_customer`
   table
 
-## Index module errors after bulk product changes
-
-```bash
-docker compose exec postgres psql -U medusa -d medusa \
-  -c "TRUNCATE index_data, index_relation CASCADE; DELETE FROM index_metadata;"
-docker compose restart backend
-```
-
 ## `pnpm dev` starts then immediately exits
 
 - Almost always a Turbo cache mismatch. Try `just clean && pnpm install`

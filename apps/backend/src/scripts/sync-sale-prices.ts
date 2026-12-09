@@ -19,10 +19,6 @@
  * run before a single write. Both paths keep price.amount and price.raw_amount
  * consistent because they go through the Medusa workflows rather than raw SQL.
  *
- * NOTE: index_data caches the price amount and is NOT refreshed by a backend
- * restart. After this runs, re-sync it (see the project notes) or the storefront
- * will keep serving the old numbers.
- *
  * Usage:
  *   PAYLOAD_PATH=/tmp/sale-price-sync-payload.json \
  *     npx medusa exec ./src/scripts/sync-sale-prices.ts             # dry run
@@ -234,5 +230,4 @@ export default async function syncSalePrices({ container }: ExecArgs) {
   }
 
   logger.info(`Verified: all ${entries.length} sale prices now match the spreadsheet.`)
-  logger.info("NEXT: re-sync index_data (a backend restart does NOT do it for price edits).")
 }
