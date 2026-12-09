@@ -4,6 +4,8 @@ export const STORE_EVENT_TYPES = [
   "filter.applied",
   "cart.viewed",
   "cart.item_added",
+  "cart.items_auto_fixed",
+  "cart.checkout_blocked",
   "checkout.step_reached",
   "checkout.address_submitted",
   "checkout.fulfilment_selected",

@@ -2,6 +2,7 @@ import ItemsTemplate from "./items"
 import Summary from "./summary"
 import EmptyCartMessage from "../components/empty-cart-message"
 import SignInPrompt from "../components/sign-in-prompt"
+import AutoFixUnavailable from "../components/auto-fix-unavailable"
 import Divider from "@modules/common/components/divider"
 import TrackPageView from "@modules/common/components/track-page-view"
 import ThemeToggle from "@modules/layout/components/theme-toggle"
@@ -41,6 +42,11 @@ const CartTemplate = ({
       </div>
       <div className="py-6 lg:py-12">
         <div className="content-container" data-testid="cart-container">
+          <AutoFixUnavailable
+            cartId={cart?.id ?? null}
+            items={cart?.items ?? []}
+            availability={availability}
+          />
           {cart?.items?.length ? (
             <div className="flex flex-col lg:flex-row gap-10">
               <div className="flex-1">

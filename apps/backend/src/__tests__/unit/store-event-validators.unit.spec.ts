@@ -16,6 +16,31 @@ describe("StoreEventRequestSchema", () => {
     expect(result.success).toBe(true)
   })
 
+  it("accepts the cart auto-fix and blocked-checkout events", () => {
+    const sid = "4b3f3f15-7f25-43f8-b867-3ea62c5c0e68"
+    expect(
+      StoreEventRequestSchema.safeParse({
+        event_type: "cart.items_auto_fixed",
+        session_id: sid,
+        payload: { cart_id: "cart_1", removed: 2, reduced: 0 },
+      }).success
+    ).toBe(true)
+    expect(
+      StoreEventRequestSchema.safeParse({
+        event_type: "cart.checkout_blocked",
+        session_id: sid,
+        payload: { cart_id: "cart_1", reason: "stock_unknown" },
+      }).success
+    ).toBe(true)
+    expect(
+      StoreEventRequestSchema.safeParse({
+        event_type: "cart.checkout_blocked",
+        session_id: sid,
+        payload: { cart_id: "cart_1", reason: "nope" },
+      }).success
+    ).toBe(false)
+  })
+
   it("rejects unknown event types", () => {
     const result = StoreEventRequestSchema.safeParse({
       event_type: "totally.fake",

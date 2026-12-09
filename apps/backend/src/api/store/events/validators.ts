@@ -85,6 +85,25 @@ export const StoreEventRequestSchema = z
         .strict(),
     }),
     baseEventSchema.extend({
+      event_type: z.literal("cart.items_auto_fixed"),
+      payload: z
+        .object({
+          cart_id: cartIdSchema,
+          removed: z.number().int().min(0).max(500),
+          reduced: z.number().int().min(0).max(500),
+        })
+        .strict(),
+    }),
+    baseEventSchema.extend({
+      event_type: z.literal("cart.checkout_blocked"),
+      payload: z
+        .object({
+          cart_id: cartIdSchema,
+          reason: z.enum(["stock_unknown", "sold_out"]),
+        })
+        .strict(),
+    }),
+    baseEventSchema.extend({
       event_type: z.literal("checkout.step_reached"),
       payload: z
         .object({
