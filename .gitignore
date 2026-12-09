@@ -73,3 +73,11 @@ scripts/enhance_product_images.py
 scripts/enhance_quick.py
 scripts/requirements-image-enhance.txt
 scripts/upload-beer-images.py
+
+# Ad-hoc beer load inputs/outputs and one-off scripts
+apps/backend/beers*.txt
+apps/backend/data/beers-*
+apps/backend/data/*-batch-*.txt
+apps/backend/data/pipeline-feedback-*.json
+apps/backend/data/.load-to-prod-tmp/
+apps/backend/data/adhoc/

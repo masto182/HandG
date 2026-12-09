@@ -276,6 +276,7 @@ export const BREWERY_NAMES: Record<string, string> = {
   brujos: "Brujos Brewing",
   hill_farmstead: "Hill Farmstead",
   north_park: "North Park Beer Co",
+  green_cheek: "Green Cheek Beer Co",
   troon: "Troon Brewing",
   human_robot: "Human Robot",
   bakes: "Bakes Brewing",
@@ -289,9 +290,13 @@ export const BREWERY_NAMES: Record<string, string> = {
   freak_folk: "Freak Folk Brewing",
   shelton: "Shelton Brewing",
   messorem: "Messorem",
+  lyric: "Lyric Brewing",
   treehouse: "Tree House",
   deep_fried_beers: "Deep Fried Beers",
   clag: "Clag Brewing Company",
+  russian_river: "Russian River",
+  alchemist: "Alchemist",
+  marlowe: "Marlowe",
   test: "Test",
 }
 
