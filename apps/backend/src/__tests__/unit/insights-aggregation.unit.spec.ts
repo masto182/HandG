@@ -198,6 +198,298 @@ describe("insights aggregation — unit (pure logic)", () => {
     })
   })
 
+  describe("member activity sessions", () => {
+    const cartEvents = [
+      {
+        event_type: "cart.viewed",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-11-29T02:27:00Z",
+        payload: { cart_id: "cart_1" },
+      },
+      {
+        event_type: "checkout.step_reached",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-11-29T03:04:06Z",
+        payload: { step: "fulfilment", cart_id: "cart_1" },
+      },
+      {
+        event_type: "checkout.fulfilment_selected",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-11-29T03:04:13Z",
+        payload: { method: "pickup", cart_id: "cart_1" },
+      },
+      {
+        event_type: "checkout.step_reached",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-11-29T03:04:18Z",
+        payload: { step: "review", cart_id: "cart_1" },
+      },
+      {
+        event_type: "order.confirmation_viewed",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-11-29T03:04:51Z",
+        payload: { order_id: "o1", total: 192 },
+      },
+    ]
+    const completedTwice = [
+      {
+        event_type: "order.completed",
+        session_id: "server:order:o1",
+        customer_id: "c1",
+        created_at: "2026-11-29T13:05:00Z",
+        payload: { order_id: "o1", cart_id: "cart_1", total: 192 },
+      },
+      {
+        event_type: "order.completed",
+        session_id: "server:order:o1",
+        customer_id: "c1",
+        created_at: "2026-11-29T21:20:00Z",
+        payload: { order_id: "o1", cart_id: "cart_1", total: 240 },
+      },
+    ]
+    const laterBrowsing = [
+      {
+        event_type: "page.viewed",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-12-09T09:59:00Z",
+        payload: { path: "/store" },
+      },
+      {
+        event_type: "cart.viewed",
+        session_id: "sid",
+        customer_id: "c1",
+        created_at: "2026-12-08T09:00:00Z",
+        payload: { cart_id: "cart_2" },
+      },
+    ]
+
+    it("keeps one order in one completed session and counts it once", () => {
+      const activity = buildMemberActivity(
+        [...cartEvents, ...completedTwice, ...laterBrowsing] as any,
+        "c1"
+      )
+
+      const completed = activity.sessions.filter((s) => s.outcome === "completed")
+      expect(completed).toHaveLength(1)
+      expect(completed[0].order_ids).toEqual(["o1"])
+      expect(activity.sessions.some((s) => s.outcome === "placed")).toBe(false)
+      expect(activity.summary.completed_orders).toBe(1)
+    })
+
+    it("does not depend on the order events are supplied in", () => {
+      const forward = buildMemberActivity([...cartEvents, ...completedTwice] as any, "c1")
+      const reversed = buildMemberActivity(
+        [...completedTwice, ...cartEvents].reverse() as any,
+        "c1"
+      )
+
+      expect(reversed.sessions.map((s) => s.outcome)).toEqual(
+        forward.sessions.map((s) => s.outcome)
+      )
+      expect(reversed.summary.completed_orders).toBe(1)
+    })
+
+    it("marks an order placed, not completed, until payment is captured", () => {
+      const activity = buildMemberActivity(cartEvents as any, "c1")
+
+      expect(activity.sessions).toHaveLength(1)
+      expect(activity.sessions[0]).toMatchObject({
+        outcome: "placed",
+        order_ids: ["o1"],
+        fulfilment_method: "pickup",
+      })
+      expect(activity.summary.completed_orders).toBe(0)
+    })
+
+    it("does not turn later page views in the same browser session into a placed session", () => {
+      const activity = buildMemberActivity(
+        [
+          ...cartEvents,
+          {
+            event_type: "page.viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-12-09T09:59:00Z",
+            payload: { path: "/store" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(1)
+      expect(activity.sessions[0].last_at).toBe("2026-11-29T03:04:51.000Z")
+    })
+
+    it("links a late order confirmation to its cart through the order's completion event", () => {
+      const activity = buildMemberActivity(
+        [
+          {
+            event_type: "cart.viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-11-29T00:00:00Z",
+            payload: { cart_id: "cart_1" },
+          },
+          {
+            event_type: "checkout.step_reached",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-11-29T00:05:00Z",
+            payload: { step: "review", cart_id: "cart_1" },
+          },
+          {
+            event_type: "order.confirmation_viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-11-29T08:00:00Z",
+            payload: { order_id: "o1" },
+          },
+          {
+            event_type: "order.completed",
+            session_id: "server:order:o1",
+            customer_id: "c1",
+            created_at: "2026-11-29T09:00:00Z",
+            payload: { order_id: "o1", cart_id: "cart_1" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(1)
+      expect(activity.sessions[0]).toMatchObject({ outcome: "completed", order_ids: ["o1"] })
+    })
+
+    it("keeps two carts opened in one visit as separate sessions", () => {
+      const activity = buildMemberActivity(
+        [
+          {
+            event_type: "cart.viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-11-29T02:00:00Z",
+            payload: { cart_id: "cart_a" },
+          },
+          {
+            event_type: "cart.viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-11-29T02:10:00Z",
+            payload: { cart_id: "cart_b" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(2)
+      expect(activity.sessions.every((s) => s.outcome === "dropped")).toBe(true)
+    })
+
+    it("ignores browsing-only activity and events with no logged-in customer", () => {
+      const activity = buildMemberActivity(
+        [
+          {
+            event_type: "page.viewed",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-12-09T00:00:00Z",
+            payload: { path: "/" },
+          },
+          {
+            event_type: "search.submitted",
+            session_id: "sid",
+            customer_id: "c1",
+            created_at: "2026-12-09T00:01:00Z",
+            payload: { query_normalized: "ipa" },
+          },
+          {
+            event_type: "cart.viewed",
+            session_id: "guest",
+            customer_id: null,
+            created_at: "2026-12-09T00:02:00Z",
+            payload: { cart_id: "cart_g" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(0)
+      expect(activity.summary).toMatchObject({
+        sessions: 0,
+        completed_orders: 0,
+        highest_stage: null,
+      })
+    })
+
+    it("does not count a revisit to an old order's confirmation page as a new placed session", () => {
+      const activity = buildMemberActivity(
+        [
+          {
+            event_type: "order.confirmation_viewed",
+            session_id: "later-tab",
+            customer_id: "c1",
+            created_at: "2026-12-05T00:00:00Z",
+            payload: { order_id: "o_old" },
+          },
+          {
+            event_type: "order.confirmation_viewed",
+            session_id: "later-tab",
+            customer_id: "c1",
+            created_at: "2026-12-06T00:00:00Z",
+            payload: { order_id: "o_old" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(0)
+      expect(activity.summary).toMatchObject({ sessions: 0, completed_orders: 0 })
+    })
+
+    it("still counts a real placement that has checkout steps before the confirmation", () => {
+      const activity = buildMemberActivity(cartEvents as any, "c1")
+
+      expect(activity.sessions).toHaveLength(1)
+      expect(activity.sessions[0].outcome).toBe("placed")
+    })
+
+    it("keeps a revisit from adding a second session next to the original order", () => {
+      const activity = buildMemberActivity(
+        [
+          ...cartEvents,
+          ...completedTwice,
+          {
+            event_type: "order.confirmation_viewed",
+            session_id: "later-tab",
+            customer_id: "c1",
+            created_at: "2026-12-05T00:00:00Z",
+            payload: { order_id: "o1" },
+          },
+        ] as any,
+        "c1"
+      )
+
+      expect(activity.sessions).toHaveLength(1)
+      expect(activity.sessions[0]).toMatchObject({ outcome: "completed", order_ids: ["o1"] })
+      expect(activity.summary.completed_orders).toBe(1)
+    })
+
+    it("treats a cart opened days later in the same browser session as a separate dropped session", () => {
+      const activity = buildMemberActivity(
+        [...cartEvents, ...completedTwice, laterBrowsing[1]] as any,
+        "c1"
+      )
+
+      const outcomes = activity.sessions.map((s) => s.outcome).sort()
+      expect(outcomes).toEqual(["completed", "dropped"])
+    })
+  })
+
   describe("drill-down aggregation", () => {
     const events = [
       {

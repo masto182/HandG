@@ -139,17 +139,6 @@ function roundRate(numerator: number, denominator: number): number {
   return Math.round((numerator / denominator) * 1000) / 10
 }
 
-function sessionBucketKey(event: AnalyticsEvent): string | null {
-  const cartId = event.payload?.cart_id
-  if (typeof cartId === "string" && cartId) return `cart:${cartId}`
-  if (event.session_id) return `session:${event.session_id}`
-  if (event.event_type === "order.completed") {
-    const orderId = event.payload?.order_id
-    if (typeof orderId === "string" && orderId) return `order:${orderId}`
-  }
-  return null
-}
-
 function filterEvents(events: AnalyticsEvent[], since?: Date): AnalyticsEvent[] {
   const merged = mergeSessionCustomers(events)
   if (!since) return merged
@@ -302,51 +291,101 @@ function sessionStageSummary(events: AnalyticsEvent[]): CheckoutSessionSummary |
   }
 }
 
+const CHECKOUT_FUNNEL_EVENT_TYPES = new Set([
+  "cart.viewed",
+  "checkout.step_reached",
+  "checkout.address_submitted",
+  "checkout.fulfilment_selected",
+  "checkout.shipping_method_selected",
+  "order.confirmation_viewed",
+  "order.completed",
+])
+
+// The hg_sid cookie lasts a year, so one browser session id spans many visits.
+// A gap this long between funnel events starts a new checkout attempt.
+const CHECKOUT_SESSION_GAP_MS = 6 * 60 * 60 * 1000
+
+type BrowserSessionState = { bucketKey: string; hasCart: boolean; lastAt: number }
+
 export function buildCheckoutSessionSummaries(
   events: AnalyticsEvent[],
   since?: Date
 ): CheckoutSessionSummary[] {
   const grouped = new Map<string, AnalyticsEvent[]>()
-  const cartToSession = new Map<string, string>()
-  const orderToSession = new Map<string, string>()
-  for (const event of filterEvents(events, since)) {
-    if (!event.customer_id) continue
+  const cartToBucket = new Map<string, string>()
+  const browserSessions = new Map<string, BrowserSessionState>()
+  let anonymousSeq = 0
+
+  const funnelEvents = filterEvents(events, since)
+    .filter((event) => event.customer_id && CHECKOUT_FUNNEL_EVENT_TYPES.has(event.event_type))
+    .sort((a, b) => eventTime(a) - eventTime(b))
+
+  // order.confirmation_viewed has no cart_id; order.completed carries both, so
+  // it lets a confirmation find its cart however long the checkout took.
+  const orderToCart = new Map<string, string>()
+  for (const event of funnelEvents) {
+    const cart = event.payload?.cart_id
+    const order = event.payload?.order_id
+    if (typeof cart === "string" && cart && typeof order === "string" && order) {
+      orderToCart.set(order, cart)
+    }
+  }
+
+  for (const event of funnelEvents) {
+    const orderId = typeof event.payload?.order_id === "string" ? event.payload.order_id : null
+    const cartId =
+      typeof event.payload?.cart_id === "string" && event.payload.cart_id
+        ? event.payload.cart_id
+        : orderId
+          ? (orderToCart.get(orderId) ?? null)
+          : null
+    const at = eventTime(event)
+    const sessionKey = event.session_id ?? null
+
+    let state = sessionKey ? browserSessions.get(sessionKey) : undefined
+    if (state && at - state.lastAt > CHECKOUT_SESSION_GAP_MS) {
+      state = undefined
+      if (sessionKey) browserSessions.delete(sessionKey)
+    }
+
     let bucketKey: string | null = null
-    const orderId =
-      event.event_type === "order.completed" && typeof event.payload?.order_id === "string"
-        ? event.payload.order_id
-        : null
-    const cartId = typeof event.payload?.cart_id === "string" ? event.payload.cart_id : null
 
-    if (orderId && orderToSession.has(orderId)) {
-      bucketKey = orderToSession.get(orderId) ?? null
-    }
-
-    if (!bucketKey && cartId && cartToSession.has(cartId)) {
-      bucketKey = cartToSession.get(cartId) ?? null
-    }
-
-    if (!bucketKey && event.session_id) {
-      bucketKey = `session:${event.session_id}`
-    }
-
-    if (!bucketKey) {
-      bucketKey = sessionBucketKey(event)
+    if (cartId) {
+      const known = cartToBucket.get(cartId)
+      if (known) {
+        bucketKey = known
+      } else if (state && !state.hasCart) {
+        bucketKey = state.bucketKey
+      } else {
+        bucketKey = `cart:${cartId}`
+      }
+      cartToBucket.set(cartId, bucketKey)
+      if (sessionKey) {
+        browserSessions.set(sessionKey, { bucketKey, hasCart: true, lastAt: at })
+      }
+    } else if (state) {
+      bucketKey = state.bucketKey
+      state.lastAt = at
+    } else if (sessionKey) {
+      bucketKey = `session:${sessionKey}:${anonymousSeq++}`
+      browserSessions.set(sessionKey, { bucketKey, hasCart: false, lastAt: at })
+    } else if (orderId) {
+      bucketKey = `order:${orderId}`
     }
 
     if (!bucketKey) continue
     const bucket = grouped.get(bucketKey) ?? []
     bucket.push(event)
     grouped.set(bucketKey, bucket)
-    if (cartId) {
-      cartToSession.set(cartId, bucketKey)
-    }
-    if (orderId) {
-      orderToSession.set(orderId, bucketKey)
-    }
   }
 
+  // A confirmation view with no cart or checkout activity beside it is a
+  // customer re-opening an old order page (the page re-fires the event in each
+  // new browser tab), not a new placement.
   return [...grouped.values()]
+    .filter((sessionEvents) =>
+      sessionEvents.some((event) => event.event_type !== "order.confirmation_viewed")
+    )
     .map((sessionEvents) => sessionStageSummary(sessionEvents))
     .filter((session): session is CheckoutSessionSummary => session != null)
     .sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""))
@@ -642,7 +681,11 @@ export function buildMemberActivity(events: AnalyticsEvent[], customerId: string
   return {
     summary: {
       sessions: sessions.length,
-      completed_orders: sessions.reduce((total, session) => total + session.order_ids.length, 0),
+      completed_orders: new Set(
+        sessions
+          .filter((session) => session.outcome === "completed")
+          .flatMap((session) => session.order_ids)
+      ).size,
       last_fulfilment_method: sessions[0]?.fulfilment_method ?? null,
       highest_stage: highestStage,
     },
