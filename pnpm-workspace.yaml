@@ -50,6 +50,9 @@ overrides:
   figlet: ">=1.12.0"
   browserslist: ">=4.29.3"
   dompurify@3: ">=3.5.0 <4"
+  # Medusa 2.23 bundler -> @vercel/nft -> @mapbox/node-pre-gyp pins tar ^7;
+  # every fix is 8.x only. nft calls node-pre-gyp for path lookup, not unpacking.
+  "@mapbox/node-pre-gyp>tar": ">=8.1.7 <9"
   # Jest 30.4.2 broke jest-mock/jest-runtime API compatibility; pin the whole
   # jest family at 30.4.1 until a cohesive patch is published.
   jest: "30.4.1"
