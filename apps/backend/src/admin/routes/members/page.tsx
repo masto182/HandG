@@ -534,7 +534,7 @@ const MembersPage = () => {
               onClick={() => setActiveTab(t.key)}
               className={`px-3 py-1 text-sm rounded-md border transition-colors ${
                 active
-                  ? "bg-ui-bg-base border-ui-border-interactive text-ui-fg-base font-medium shadow-sm"
+                  ? "bg-ui-bg-base border-ui-border-interactive text-ui-fg-base font-medium shadow-xs"
                   : "border-transparent text-ui-fg-subtle hover:bg-ui-bg-subtle"
               }`}
             >

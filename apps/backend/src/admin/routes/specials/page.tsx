@@ -295,7 +295,7 @@ function CampaignFields({
                 className="flex items-center gap-1.5 bg-ui-bg-subtle border border-ui-border-base rounded-md pl-1 pr-2 py-1 text-sm"
               >
                 {p.thumbnail && (
-                  <img src={p.thumbnail} alt="" className="w-5 h-5 rounded object-cover" />
+                  <img src={p.thumbnail} alt="" className="w-5 h-5 rounded-sm object-cover" />
                 )}
                 {p.title}
                 <button
@@ -332,7 +332,7 @@ function CampaignFields({
                   className="flex items-center gap-2 w-full text-left p-2 hover:bg-ui-bg-subtle disabled:opacity-50"
                 >
                   {p.thumbnail && (
-                    <img src={p.thumbnail} alt="" className="w-6 h-6 rounded object-cover" />
+                    <img src={p.thumbnail} alt="" className="w-6 h-6 rounded-sm object-cover" />
                   )}
                   <span className="text-sm flex-1">{p.title}</span>
                   {added && (

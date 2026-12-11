@@ -80,7 +80,9 @@ const AusPostShippingPage = () => {
       })
       setTestResult(res)
       if (res.ok) {
-        toast.success(`PAC OK (${res.mode}). ${res.service_count} services returned for sample shipment.`)
+        toast.success(
+          `PAC OK (${res.mode}). ${res.service_count} services returned for sample shipment.`
+        )
       } else {
         toast.error(`PAC test failed: ${res.error}`)
       }
@@ -139,17 +141,20 @@ const AusPostShippingPage = () => {
         </Button>
 
         {testResult && (
-          <div className="mt-4 p-4 bg-ui-bg-subtle rounded">
+          <div className="mt-4 p-4 bg-ui-bg-subtle rounded-sm">
             {testResult.ok ? (
               <>
                 <Text size="small">
-                  <strong>Mode:</strong> {testResult.mode} - <strong>{testResult.service_count}</strong> services
+                  <strong>Mode:</strong> {testResult.mode} -{" "}
+                  <strong>{testResult.service_count}</strong> services
                 </Text>
                 <ul className="mt-2 space-y-1 text-sm font-mono">
                   {(testResult.services ?? []).map((s) => (
                     <li key={s.code}>
                       {s.code} - {s.name} - ${s.price}
-                      {s.max_extra_cover !== undefined ? ` (cover up to $${s.max_extra_cover})` : ""}
+                      {s.max_extra_cover !== undefined
+                        ? ` (cover up to $${s.max_extra_cover})`
+                        : ""}
                     </li>
                   ))}
                 </ul>
@@ -172,12 +177,18 @@ const AusPostShippingPage = () => {
           contracted rates or labels. After a customer picks AusPost shipping at checkout:
         </Text>
         <ol className="list-decimal pl-5 text-sm space-y-1">
-          <li>Click <strong>Fulfill</strong> on the order. The fulfillment is created with a
-            <code> manual_lodgement </code> flag and a per-box breakdown.</li>
-          <li>Open the MyPost Business portal in a new tab and lodge each parcel using the
-            breakdown weights/dims.</li>
-          <li>Paste the tracking number(s) into the order's AusPost lodgement card and Save -
-            the customer is emailed a tracking link automatically.</li>
+          <li>
+            Click <strong>Fulfill</strong> on the order. The fulfillment is created with a
+            <code> manual_lodgement </code> flag and a per-box breakdown.
+          </li>
+          <li>
+            Open the MyPost Business portal in a new tab and lodge each parcel using the breakdown
+            weights/dims.
+          </li>
+          <li>
+            Paste the tracking number(s) into the order's AusPost lodgement card and Save - the
+            customer is emailed a tracking link automatically.
+          </li>
         </ol>
       </div>
     </Container>

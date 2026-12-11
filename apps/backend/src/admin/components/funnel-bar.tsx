@@ -26,8 +26,8 @@ export function FunnelBar({
   const content = (
     <>
       <span className={`text-xs text-ui-fg-subtle ${labelClassName}`}>{label}</span>
-      <div className="flex-1 bg-ui-bg-subtle rounded h-5 overflow-hidden">
-        <div className="h-full bg-ui-fg-interactive rounded" style={{ width: `${pct}%` }} />
+      <div className="flex-1 bg-ui-bg-subtle rounded-sm h-5 overflow-hidden">
+        <div className="h-full bg-ui-fg-interactive rounded-sm" style={{ width: `${pct}%` }} />
       </div>
       <span className={`text-sm font-medium text-right ${countClassName}`}>{count}</span>
       <span className={`text-xs text-right text-ui-fg-subtle ${rateClassName}`}>{rate}%</span>
@@ -42,7 +42,7 @@ export function FunnelBar({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-3 w-full text-left rounded px-1 -mx-1 hover:bg-ui-bg-subtle-hover ${
+      className={`flex items-center gap-3 w-full text-left rounded-sm px-1 -mx-1 hover:bg-ui-bg-subtle-hover ${
         active ? "bg-ui-bg-subtle-hover" : ""
       }`}
     >

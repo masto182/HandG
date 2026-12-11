@@ -119,13 +119,13 @@ function StatusBadge({ status }: { status: Batch["status"] }) {
 function Thumbnail({ src, alt }: { src: string | null; alt: string }) {
   const [failed, setFailed] = useState(false)
   if (!src || failed) {
-    return <div className="h-10 w-10 rounded bg-ui-bg-subtle" />
+    return <div className="h-10 w-10 rounded-sm bg-ui-bg-subtle" />
   }
   return (
     <img
       src={src}
       alt={alt}
-      className="h-10 w-10 rounded object-cover"
+      className="h-10 w-10 rounded-sm object-cover"
       onError={() => setFailed(true)}
     />
   )

@@ -160,9 +160,9 @@ function ImageUpload({
           }}
         />
         {preview ? (
-          <img src={preview} alt="" className="w-14 h-14 object-cover rounded" />
+          <img src={preview} alt="" className="w-14 h-14 object-cover rounded-sm" />
         ) : (
-          <div className="w-14 h-14 rounded bg-ui-bg-subtle flex items-center justify-center">
+          <div className="w-14 h-14 rounded-sm bg-ui-bg-subtle flex items-center justify-center">
             <svg
               className="w-6 h-6 text-ui-fg-muted"
               fill="none"
@@ -584,9 +584,9 @@ const HopsPage = () => {
                     {/* Thumbnail */}
                     <Table.Cell>
                       {h.image_url ? (
-                        <img src={h.image_url} alt="" className="w-8 h-8 rounded object-cover" />
+                        <img src={h.image_url} alt="" className="w-8 h-8 rounded-sm object-cover" />
                       ) : (
-                        <div className="w-8 h-8 rounded bg-ui-bg-subtle flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-sm bg-ui-bg-subtle flex items-center justify-center">
                           <svg
                             className="w-4 h-4 text-ui-fg-muted"
                             fill="none"

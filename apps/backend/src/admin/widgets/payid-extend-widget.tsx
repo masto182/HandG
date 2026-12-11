@@ -186,7 +186,7 @@ const PayIdExtendWidget = ({ data }: { data: Order }) => {
             type="datetime-local"
             value={draftDatetime}
             onChange={(e) => setDraftDatetime(e.target.value)}
-            className="w-full rounded-md border border-ui-border-base bg-ui-bg-field px-3 py-2 text-sm text-ui-fg-base focus:outline-none focus:ring-1 focus:ring-ui-border-interactive"
+            className="w-full rounded-md border border-ui-border-base bg-ui-bg-field px-3 py-2 text-sm text-ui-fg-base focus:outline-hidden focus:ring-1 focus:ring-ui-border-interactive"
           />
         </div>
 

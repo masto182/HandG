@@ -39,7 +39,7 @@ export function ExceptionRow({
   const pct = Math.max(2, Math.min(100, Math.round((magnitude / max) * 100)))
 
   const inner = (
-    <div className="flex items-center gap-3 px-2 py-2.5 rounded border-b border-ui-border-base last:border-b-0 hover:bg-ui-bg-subtle transition-colors">
+    <div className="flex items-center gap-3 px-2 py-2.5 rounded-sm border-b border-ui-border-base last:border-b-0 hover:bg-ui-bg-subtle transition-colors">
       <Badge color={SEVERITY_BADGE[severity]} size="2xsmall">
         {severity}
       </Badge>
@@ -52,9 +52,9 @@ export function ExceptionRow({
         </Text>
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <div className="w-20 bg-ui-bg-subtle rounded h-2 overflow-hidden">
+        <div className="w-20 bg-ui-bg-subtle rounded-sm h-2 overflow-hidden">
           <div
-            className={`h-full ${SEVERITY_BAR[severity]} rounded`}
+            className={`h-full ${SEVERITY_BAR[severity]} rounded-sm`}
             style={{ width: `${pct}%` }}
           />
         </div>

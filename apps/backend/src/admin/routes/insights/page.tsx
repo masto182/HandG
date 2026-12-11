@@ -205,8 +205,8 @@ function BarRow({
   return (
     <div className="flex items-center gap-3">
       <span className="text-xs w-24 truncate text-ui-fg-subtle">{label}</span>
-      <div className="flex-1 bg-ui-bg-subtle rounded h-5 overflow-hidden">
-        <div className={`h-full ${color} rounded`} style={{ width: `${pct}%` }} />
+      <div className="flex-1 bg-ui-bg-subtle rounded-sm h-5 overflow-hidden">
+        <div className={`h-full ${color} rounded-sm`} style={{ width: `${pct}%` }} />
       </div>
       <span className="text-sm font-medium w-8 text-right">{count}</span>
     </div>
@@ -547,7 +547,7 @@ const InsightsPage = () => {
                   <a
                     key={row.customer_id}
                     href="/members"
-                    className="flex items-center justify-between gap-3 border-b border-ui-border-base py-2 hover:bg-ui-bg-subtle px-2 rounded"
+                    className="flex items-center justify-between gap-3 border-b border-ui-border-base py-2 hover:bg-ui-bg-subtle px-2 rounded-sm"
                   >
                     <Text size="small">{row.customer?.name ?? row.customer_id.slice(-8)}</Text>
                     <div className="flex items-center gap-2 text-ui-fg-muted text-sm">
@@ -710,7 +710,7 @@ const InsightsPage = () => {
                       key={p.product_id}
                       type="button"
                       onClick={() => setSelectedProductId(p.product_id)}
-                      className="flex w-full items-center gap-3 border-b border-ui-border-base py-2 hover:bg-ui-bg-subtle px-2 rounded text-left"
+                      className="flex w-full items-center gap-3 border-b border-ui-border-base py-2 hover:bg-ui-bg-subtle px-2 rounded-sm text-left"
                     >
                       <span className="text-ui-fg-muted text-sm w-6">#{i + 1}</span>
                       <span className="text-sm flex-1 truncate">

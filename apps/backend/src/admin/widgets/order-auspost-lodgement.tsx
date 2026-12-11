@@ -156,7 +156,7 @@ const OrderAusPostLodgementWidget = ({ data }: { data: Order }) => {
               {breakdown.map((box, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 bg-ui-bg-subtle rounded p-3 text-sm"
+                  className="flex items-center gap-3 bg-ui-bg-subtle rounded-sm p-3 text-sm"
                 >
                   <div className="w-32 text-ui-fg-subtle font-mono">Parcel {idx + 1}</div>
                   <div className="w-48 text-ui-fg-subtle font-mono">

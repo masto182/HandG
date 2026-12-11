@@ -26,9 +26,9 @@
   "dependencies": {
     "@headlessui/react": "^2.2.10",
     "@retail-example/shared-types": "workspace:*",
-    "@medusajs/icons": "2.22.7",
-    "@medusajs/js-sdk": "2.22.7",
-    "@medusajs/ui-preset": "2.22.7",
+    "@medusajs/icons": "2.23.2",
+    "@medusajs/js-sdk": "2.23.2",
+    "@medusajs/ui-preset": "2.23.2",
     "@radix-ui/react-accordion": "^1.2.3",
     "@sentry/nextjs": "^10.75.2",
     "@tanstack/react-query": "^5.101.2",
@@ -36,16 +36,16 @@
     "lodash": "^4.17.21",
     "next": "16.4.1",
     "qs": "^6.12.1",
-    "react": "19.2.7",
+    "react": "19.3.1",
     "react-country-flag": "^3.1.0",
-    "react-dom": "19.2.7",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "tailwindcss-radix": "^2.8.0"
   },
   "devDependencies": {
     "@babel/core": "^7.17.5",
-    "@medusajs/types": "2.22.7",
+    "@medusajs/types": "2.23.2",
     "@playwright/test": "^1.61.1",
     "@storybook/addon-a11y": "^8.6.0",
     "@storybook/addon-essentials": "^8.6.0",
@@ -81,7 +81,7 @@
     "storybook": "^8.6.0",
     "tailwindcss": "^3.0.23",
     "typescript": "^6.0.3",
-    "vite": "^7.3.7"
+    "vite": "^8.3.8"
   },
   "packageManager": "pnpm@11.20.0",
   "engines": {

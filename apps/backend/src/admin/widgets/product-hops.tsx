@@ -220,7 +220,7 @@ const ProductHopsWidget = ({ data }: { data: any }) => {
             placeholder="Search hops..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-ui-border-base rounded-md mb-3 bg-ui-bg-field text-ui-fg-base placeholder:text-ui-fg-muted focus:outline-none focus:ring-2 focus:ring-ui-border-interactive"
+            className="w-full px-3 py-2 text-sm border border-ui-border-base rounded-md mb-3 bg-ui-bg-field text-ui-fg-base placeholder:text-ui-fg-muted focus:outline-hidden focus:ring-2 focus:ring-ui-border-interactive"
           />
           <div className="max-h-64 overflow-y-auto space-y-0.5">
             {availableForPicker.length === 0 ? (
@@ -239,7 +239,7 @@ const ProductHopsWidget = ({ data }: { data: any }) => {
                     }`}
                   >
                     <span
-                      className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
+                      className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 ${
                         selected
                           ? "bg-ui-fg-interactive border-ui-fg-interactive"
                           : "border-ui-border-base"
@@ -284,7 +284,7 @@ const ProductHopsWidget = ({ data }: { data: any }) => {
             setProvenanceDirty(true)
           }}
           placeholder="Eggers Riwaka, Freestyle Nelson Sauvin SubZero Hop Kief, Citra Incognito"
-          className="w-full text-sm border border-ui-border-base rounded-md px-3 py-2 bg-ui-bg-field text-ui-fg-base placeholder:text-ui-fg-muted resize-none focus:outline-none focus:ring-2 focus:ring-ui-border-interactive"
+          className="w-full text-sm border border-ui-border-base rounded-md px-3 py-2 bg-ui-bg-field text-ui-fg-base placeholder:text-ui-fg-muted resize-none focus:outline-hidden focus:ring-2 focus:ring-ui-border-interactive"
         />
         {provenanceDirty && (
           <button

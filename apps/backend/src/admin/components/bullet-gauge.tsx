@@ -21,8 +21,8 @@ export function BulletGauge({
   return (
     <div className="flex items-center gap-2">
       {label && <span className="text-xs text-ui-fg-subtle w-24 truncate">{label}</span>}
-      <div className="relative flex-1 h-3 bg-ui-bg-subtle rounded">
-        <div className="h-full bg-ui-fg-interactive rounded" style={{ width: `${vPct}%` }} />
+      <div className="relative flex-1 h-3 bg-ui-bg-subtle rounded-sm">
+        <div className="h-full bg-ui-fg-interactive rounded-sm" style={{ width: `${vPct}%` }} />
         {tPct != null && (
           <div
             className="absolute top-[-2px] h-[16px] w-[2px] bg-ui-fg-base"

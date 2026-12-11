@@ -225,7 +225,7 @@ const ShippingPage = () => {
           )
         })}
         {heldEnabled && heldOrders.length > 0 ? (
-          <Container className="bg-yellow-50 border border-yellow-300 p-3 rounded">
+          <Container className="bg-yellow-50 border border-yellow-300 p-3 rounded-sm">
             <Text>
               <strong>{heldOrders.length}</strong> order(s) currently held by heat hold. Toggle off
               OR mark ready-to-ship with override per order.
@@ -293,7 +293,7 @@ const ShippingPage = () => {
         </div>
         {carriersError ? <Text className="text-red-600">{carriersError}</Text> : null}
         {carriers.length === 0 && !carriersLoading ? (
-          <Container className="bg-ui-bg-subtle p-4 rounded">
+          <Container className="bg-ui-bg-subtle p-4 rounded-sm">
             <Text>
               No carriers connected. Visit{" "}
               <a

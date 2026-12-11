@@ -355,7 +355,7 @@ const StockImportPage = () => {
         return (
           <div key={key} className="flex items-center gap-2">
             <span
-              className={`px-2 py-0.5 rounded ${
+              className={`px-2 py-0.5 rounded-sm ${
                 active
                   ? "bg-ui-bg-base border border-ui-border-interactive text-ui-fg-base font-medium"
                   : passed
@@ -385,7 +385,7 @@ const StockImportPage = () => {
         return (
           <div key={key} className="flex items-center gap-2">
             <span
-              className={`px-2 py-0.5 rounded ${
+              className={`px-2 py-0.5 rounded-sm ${
                 active
                   ? "bg-ui-bg-base border border-ui-border-interactive text-ui-fg-base font-medium"
                   : passed
@@ -617,7 +617,7 @@ const StockImportPage = () => {
                   <button
                     key={f}
                     onClick={() => setFilter(f)}
-                    className={`text-xs px-2 py-1 rounded capitalize ${
+                    className={`text-xs px-2 py-1 rounded-sm capitalize ${
                       filter === f
                         ? "bg-ui-bg-base border border-ui-border-interactive font-medium"
                         : "text-ui-fg-muted hover:text-ui-fg-base"
@@ -873,7 +873,7 @@ const StockImportPage = () => {
                   <button
                     key={f}
                     onClick={() => setImgFilter(f)}
-                    className={`text-xs px-2 py-1 rounded ${
+                    className={`text-xs px-2 py-1 rounded-sm ${
                       imgFilter === f
                         ? "bg-ui-bg-base border border-ui-border-interactive font-medium"
                         : "text-ui-fg-muted hover:text-ui-fg-base"
@@ -922,7 +922,7 @@ const StockImportPage = () => {
                                 <img
                                   src={r.existing_thumbnail}
                                   alt=""
-                                  className="w-8 h-8 rounded object-cover border border-ui-border-base"
+                                  className="w-8 h-8 rounded-sm object-cover border border-ui-border-base"
                                 />
                               )}
                               <Checkbox

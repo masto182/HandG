@@ -133,11 +133,11 @@ function ImageUpload({
           <img
             src={preview}
             alt=""
-            className={`object-cover rounded ${variant === "square" ? "w-14 h-14" : "w-24 h-14"}`}
+            className={`object-cover rounded-sm ${variant === "square" ? "w-14 h-14" : "w-24 h-14"}`}
           />
         ) : (
           <div
-            className={`rounded bg-ui-bg-subtle ${variant === "square" ? "w-14 h-14" : "w-24 h-14"}`}
+            className={`rounded-sm bg-ui-bg-subtle ${variant === "square" ? "w-14 h-14" : "w-24 h-14"}`}
           />
         )}
         <Text size="small" className="text-ui-fg-muted flex-1">
