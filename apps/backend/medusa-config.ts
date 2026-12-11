@@ -8,7 +8,11 @@ initSentry()
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
-    redisUrl: process.env.REDIS_URL,
+    // Under test, leave redisUrl unset so sessions use the in-memory store:
+    // Medusa 2.23 loads the Redis session store via ESM-only connect-redis,
+    // which Jest's --experimental-vm-modules loader can't link against CJS
+    // express-session ("does not provide an export named 'Store'").
+    redisUrl: process.env.NODE_ENV === "test" ? undefined : process.env.REDIS_URL,
     workerMode: (process.env.MEDUSA_WORKER_MODE as "shared" | "worker" | "server") || "shared",
     // Session cookie security. Real production deploys run behind HTTPS (Caddy)
     // so the cookie must be Secure. But CI and local production builds serve the

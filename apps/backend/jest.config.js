@@ -24,11 +24,6 @@ module.exports = {
 }
 
 if (process.env.TEST_TYPE === "integration:http") {
-  // Medusa 2.23 (Express 5) boots ESM-only deps; its preset compiles them to
-  // CommonJS so the app starts without --experimental-vm-modules.
-  const jestPreset = require("@medusajs/test-utils/jest-preset")
-  module.exports.transformIgnorePatterns = jestPreset.transformIgnorePatterns
-  module.exports.resolver = jestPreset.resolver
   module.exports.testMatch = ["**/integration-tests/http/*.spec.[jt]s"]
 } else if (process.env.TEST_TYPE === "integration:modules") {
   module.exports.testMatch = ["**/src/modules/*/__tests__/**/*.[jt]s"]
