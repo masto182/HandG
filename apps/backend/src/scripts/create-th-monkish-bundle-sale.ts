@@ -85,14 +85,6 @@ export default async function createBundleSale({ container }: ExecArgs) {
     return
   }
 
-  const ruleTypes = await pricing.listRuleTypes({ rule_attribute: [BUNDLE_RULE_ATTRIBUTE] })
-  if (!ruleTypes.length) {
-    await pricing.createRuleTypes([
-      { name: "Bundle tier", rule_attribute: BUNDLE_RULE_ATTRIBUTE, default_priority: 0 },
-    ])
-    logger.info(`Created rule type ${BUNDLE_RULE_ATTRIBUTE}`)
-  }
-
   await createPriceListsWorkflow(container).run({
     input: {
       price_lists_data: [
