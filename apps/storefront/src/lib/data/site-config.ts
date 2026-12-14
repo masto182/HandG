@@ -52,3 +52,16 @@ export async function getContactEmail(): Promise<string> {
   const cfg = await getPublicConfig()
   return cfg.email_hello_to
 }
+
+export async function getDeliveryPauseConfig(): Promise<{
+  deliveryEnabled: boolean
+  pauseMessage: string
+}> {
+  const cfg = await getPublicConfig()
+  return {
+    deliveryEnabled: cfg.shipping_delivery_enabled ?? true,
+    pauseMessage:
+      cfg.shipping_pause_message ??
+      "Shipping orders are paused for Christmas and will resume on 2 January. Pickup in Hillside is still available.",
+  }
+}

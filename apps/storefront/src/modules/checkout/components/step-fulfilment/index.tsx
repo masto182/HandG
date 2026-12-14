@@ -14,6 +14,8 @@ type Props = {
   shippingOptions: HttpTypes.StoreCartShippingOption[] | null
   pickupLocations: PickupLocationDTO[]
   blocked?: boolean
+  deliveryEnabled?: boolean
+  deliveryPauseMessage?: string
 }
 
 // Pickup shipping options are matched to their pickup_location record via the
@@ -43,6 +45,8 @@ const StepFulfilment: React.FC<Props> = ({
   shippingOptions,
   pickupLocations,
   blocked = false,
+  deliveryEnabled = true,
+  deliveryPauseMessage,
 }) => {
   const router = useRouter()
   const track = useTrack()
@@ -68,6 +72,7 @@ const StepFulfilment: React.FC<Props> = ({
   )
 
   const getInitialChoice = (): string => {
+    if (!deliveryEnabled) return "pickup"
     if (currentPickup) return "pickup"
     return "delivery"
   }
@@ -173,12 +178,17 @@ const StepFulfilment: React.FC<Props> = ({
       {error && <p className="text-sm text-hl-error mb-4">{error}</p>}
 
       <div className="grid grid-cols-1 gap-6">
-        <label className="group relative block cursor-pointer">
+        <label
+          className={`group relative block ${
+            deliveryEnabled ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+          }`}
+        >
           <input
             type="radio"
             name="fulfilment"
             checked={selected === "delivery"}
-            onChange={() => setSelected("delivery")}
+            disabled={!deliveryEnabled}
+            onChange={() => deliveryEnabled && setSelected("delivery")}
             className="peer sr-only"
           />
           <div className="p-8 bg-hg-surface border-2 border-hg-border rounded-xl transition-all duration-300 peer-checked:border-hg-gold peer-checked:bg-hg-gold/5 hover:border-hg-gold/50 group-active:scale-[0.98]">
@@ -203,15 +213,22 @@ const StepFulfilment: React.FC<Props> = ({
                   <h3 className="text-2xl font-semibold text-hg-text mb-2">
                     Home Delivery
                   </h3>
-                  <p className="text-sm text-hg-text-secondary max-w-[400px]">
-                    Next-day chilled delivery in sustainable packaging. Tracking
-                    provided via SMS and email.
-                  </p>
+                  {deliveryEnabled ? (
+                    <p className="text-sm text-hg-text-secondary max-w-[400px]">
+                      Next-day chilled delivery in sustainable packaging.
+                      Tracking provided via SMS and email.
+                    </p>
+                  ) : (
+                    <p className="text-sm text-amber-400 max-w-[440px]">
+                      {deliveryPauseMessage ||
+                        "Shipping orders are paused for Christmas and will resume on 2 January. Pickup in Hillside is still available."}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="text-right">
                 <span className="text-sm font-semibold text-hg-gold uppercase tracking-widest">
-                  Calculated on selection
+                  {deliveryEnabled ? "Calculated on selection" : "Paused"}
                 </span>
               </div>
             </div>

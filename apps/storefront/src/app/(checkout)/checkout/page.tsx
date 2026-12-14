@@ -11,6 +11,7 @@ import { getPickupLocations } from "@lib/data/pickup-locations"
 import {
   getPayidHoldHours,
   getContactEmail,
+  getDeliveryPauseConfig,
   getPayidAlias,
 } from "@lib/data/site-config"
 import { getVariantAvailability } from "@lib/data/inventory"
@@ -113,13 +114,18 @@ export default async function Checkout({
   const renderStep = async () => {
     switch (step) {
       case "fulfilment":
-        const pickupLocations = await getPickupLocations()
+        const [pickupLocations, deliveryPause] = await Promise.all([
+          getPickupLocations(),
+          getDeliveryPauseConfig(),
+        ])
         return (
           <StepFulfilment
             cart={cart}
             shippingOptions={shippingMethods}
             pickupLocations={pickupLocations}
             blocked={blocked}
+            deliveryEnabled={deliveryPause.deliveryEnabled}
+            deliveryPauseMessage={deliveryPause.pauseMessage}
           />
         )
       case "address":

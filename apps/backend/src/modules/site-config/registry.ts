@@ -561,6 +561,29 @@ export const SITE_CONFIG_REGISTRY: Record<string, SiteConfigDefinition> = {
       "When true, ready-to-ship re-runs /v1/rates and uses the cheapest live option, ignoring the customer's checkout choice. Customer's choice is recorded in fulfillment metadata for transparency.",
     validate: requireBoolean,
   },
+  // ---------- shipping (global delivery toggle) ----------
+  shipping_delivery_enabled: {
+    key: "shipping_delivery_enabled",
+    type: "boolean",
+    isPublic: true,
+    default: true,
+    group: "shipping",
+    label: "Delivery shipping enabled",
+    description:
+      "When false, delivery shipping is disabled in checkout (pickup remains available) and /store/shipping/rates returns no rates.",
+    validate: requireBoolean,
+  },
+  shipping_pause_message: {
+    key: "shipping_pause_message",
+    type: "string",
+    isPublic: true,
+    default:
+      "Shipping orders are paused for Christmas and will resume on 2 January. Pickup in Hillside is still available.",
+    group: "shipping",
+    label: "Shipping pause message",
+    description: "Message shown in checkout when Delivery shipping enabled is false.",
+    validate: requireString,
+  },
   // ---------- shipping (AusPost PAC) ----------
   auspost_enabled: {
     key: "auspost_enabled",

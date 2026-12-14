@@ -187,6 +187,18 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     }
   }
 
+  const deliveryEnabled = await sc<boolean>("shipping_delivery_enabled", true)
+  if (!deliveryEnabled) {
+    res.json({
+      rates: [],
+      groups: [],
+      best_price_rate_id: null,
+      carrier_unavailable: [],
+      delivery_paused: true,
+    })
+    return
+  }
+
   // ---------- Build packed boxes once ----------
   const defaultWeightG = await sc<number>("shipping_default_item_weight_g", 750)
   const variantIds = (cart.items ?? []).map((it: any) => it.variant_id).filter(Boolean) as string[]

@@ -28,6 +28,8 @@ export type PublicSiteConfig = {
   heat_hold_enabled: boolean
   shipping_heat_hold_message: string
   free_shipping_threshold_aud: number
+  shipping_delivery_enabled: boolean
+  shipping_pause_message: string
 }
 
 export const PUBLIC_SITE_CONFIG_DEFAULTS: PublicSiteConfig = {
@@ -46,4 +48,7 @@ export const PUBLIC_SITE_CONFIG_DEFAULTS: PublicSiteConfig = {
   shipping_heat_hold_message:
     "Forecast heat is high. Orders are queued and will dispatch on the next safe day.",
   free_shipping_threshold_aud: 0,
+  shipping_delivery_enabled: true,
+  shipping_pause_message:
+    "Shipping orders are paused for Christmas and will resume on 2 January. Pickup in Hillside is still available.",
 }
